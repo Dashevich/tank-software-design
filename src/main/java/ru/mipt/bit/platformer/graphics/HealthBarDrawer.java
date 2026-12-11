@@ -5,8 +5,8 @@ import com.badlogic.gdx.math.Rectangle;
 import ru.mipt.bit.platformer.model.HasHealth;
 
 /**
- * Port. Draw an HP bar.
- * Also knows LibGDX Batch.
+ * Graphics contract (internal). How an HP bar is drawn with LibGDX.
+ * Not an application port.
  */
 public interface HealthBarDrawer {
 

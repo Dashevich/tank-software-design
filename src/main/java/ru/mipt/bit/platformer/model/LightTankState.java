@@ -19,4 +19,9 @@ public final class LightTankState implements TankState {
     public boolean canShoot() {
         return true;
     }
+
+    @Override
+    public float shootCooldownFactor() {
+        return 1f;
+    }
 }

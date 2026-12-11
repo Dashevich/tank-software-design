@@ -11,6 +11,7 @@ public class Tank implements LevelEntity, Movable, Controllable, Obstacle, Shoot
 
     private static final float FINISHED_MOVEMENT_PROGRESS = 1f;
     private static final float FLOAT_EQUALITY_THRESHOLD = 0.000001f;
+    private static final float DEFAULT_SHOOT_COOLDOWN = 0.5f;
 
     private GridPoint2 coordinates;
     private GridPoint2 destinationCoordinates;
@@ -21,6 +22,8 @@ public class Tank implements LevelEntity, Movable, Controllable, Obstacle, Shoot
     private int health;
     private int bulletDamage;
     private float bulletSpeed;
+    private float shootCooldown;
+    private float remainingShootCooldown;
     private TankState state;
 
     public Tank(
@@ -30,6 +33,17 @@ public class Tank implements LevelEntity, Movable, Controllable, Obstacle, Shoot
             int bulletDamage,
             float bulletSpeed
     ) {
+        this(startCoordinates, movementSpeed, health, bulletDamage, bulletSpeed, DEFAULT_SHOOT_COOLDOWN);
+    }
+
+    public Tank(
+            GridPoint2 startCoordinates,
+            float movementSpeed,
+            int health,
+            int bulletDamage,
+            float bulletSpeed,
+            float shootCooldown
+    ) {
         destinationCoordinates = new GridPoint2(startCoordinates);
         coordinates = new GridPoint2(destinationCoordinates);
         orientation = Direction.RIGHT;
@@ -38,6 +52,8 @@ public class Tank implements LevelEntity, Movable, Controllable, Obstacle, Shoot
         this.health = health;
         this.bulletDamage = bulletDamage;
         this.bulletSpeed = bulletSpeed;
+        this.shootCooldown = shootCooldown;
+        this.remainingShootCooldown = 0f;
         this.state = HealthBasedTankStateSelector.select(1f);
     }
 
@@ -96,6 +112,10 @@ public class Tank implements LevelEntity, Movable, Controllable, Obstacle, Shoot
         return isEqual(movementProgress, FINISHED_MOVEMENT_PROGRESS);
     }
 
+    public boolean isReadyToShoot() {
+        return remainingShootCooldown <= 0f;
+    }
+
     @Override
     public boolean occupies(GridPoint2 point) {
         if (coordinates.equals(point)) {
@@ -119,7 +139,7 @@ public class Tank implements LevelEntity, Movable, Controllable, Obstacle, Shoot
 
     @Override
     public void shoot(LogicalLevel level) {
-        if (isDestroyed() || !level.contains(this) || !state.canShoot()) {
+        if (isDestroyed() || !level.contains(this) || !state.canShoot() || !isReadyToShoot()) {
             return;
         }
         GridPoint2 spawnPoint = orientation.nextCoordinates(coordinates);
@@ -128,6 +148,7 @@ public class Tank implements LevelEntity, Movable, Controllable, Obstacle, Shoot
         }
         Bullet bullet = new Bullet(level, this, spawnPoint, orientation, bulletDamage, bulletSpeed);
         level.add(bullet);
+        remainingShootCooldown = shootCooldown * state.shootCooldownFactor();
     }
 
     @Override
@@ -144,6 +165,12 @@ public class Tank implements LevelEntity, Movable, Controllable, Obstacle, Shoot
         movementProgress = continueProgress(movementProgress, deltaTime, movementDuration);
         if (hasFinishedMovement()) {
             coordinates.set(destinationCoordinates);
+        }
+        if (remainingShootCooldown > 0f) {
+            remainingShootCooldown -= deltaTime;
+            if (remainingShootCooldown < 0f) {
+                remainingShootCooldown = 0f;
+            }
         }
     }
 

@@ -19,4 +19,9 @@ public final class HeavyTankState implements TankState {
     public boolean canShoot() {
         return false;
     }
+
+    @Override
+    public float shootCooldownFactor() {
+        return 1f;
+    }
 }

@@ -1,46 +1,47 @@
 package ru.mipt.bit.platformer.graphics;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
+import ru.mipt.bit.platformer.input.HealthBarsVisibility;
 import ru.mipt.bit.platformer.model.HasHealth;
 
 /**
- * Adapter / Application. Draws object, then HP on top.
+ * Adapter. Draws object, then HP on top when the visibility port says so.
  */
 public class HealthBarDecorator implements Drawable {
 
     private Drawable delegate;
     private BoundedDrawable boundsSource;
     private HasHealth hasHealth;
-    private HealthBarsToggle toggle;
+    private HealthBarsVisibility visibility;
     private HealthBarDrawer healthBarDrawer;
 
     public HealthBarDecorator(
             Drawable delegate,
             BoundedDrawable boundsSource,
             HasHealth hasHealth,
-            HealthBarsToggle toggle
+            HealthBarsVisibility visibility
     ) {
-        this(delegate, boundsSource, hasHealth, toggle, new TextureHealthBarDrawer());
+        this(delegate, boundsSource, hasHealth, visibility, new TextureHealthBarDrawer());
     }
 
     public HealthBarDecorator(
             Drawable delegate,
             BoundedDrawable boundsSource,
             HasHealth hasHealth,
-            HealthBarsToggle toggle,
+            HealthBarsVisibility visibility,
             HealthBarDrawer healthBarDrawer
     ) {
         this.delegate = delegate;
         this.boundsSource = boundsSource;
         this.hasHealth = hasHealth;
-        this.toggle = toggle;
+        this.visibility = visibility;
         this.healthBarDrawer = healthBarDrawer;
     }
 
     @Override
     public void draw(Batch batch) {
         delegate.draw(batch);
-        if (toggle.isVisible()) {
+        if (visibility.isVisible()) {
             healthBarDrawer.draw(batch, boundsSource.getBounds(), hasHealth);
         }
     }

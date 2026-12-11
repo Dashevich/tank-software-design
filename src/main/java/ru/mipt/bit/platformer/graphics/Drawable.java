@@ -3,8 +3,8 @@ package ru.mipt.bit.platformer.graphics;
 import com.badlogic.gdx.graphics.g2d.Batch;
 
 /**
- * Port. Draw an object.
- * Now uses LibGDX Batch in the method - that leaks infrastructure.
+ * Graphics contract (internal). How a sprite is drawn with LibGDX.
+ * Not an application port.
  */
 public interface Drawable {
 

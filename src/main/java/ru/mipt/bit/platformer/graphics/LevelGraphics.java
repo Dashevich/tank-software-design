@@ -2,6 +2,7 @@ package ru.mipt.bit.platformer.graphics;
 
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.maps.tiled.TiledMapTileLayer;
+import ru.mipt.bit.platformer.input.HealthBarsVisibility;
 import ru.mipt.bit.platformer.model.Bullet;
 import ru.mipt.bit.platformer.model.LevelEntity;
 import ru.mipt.bit.platformer.model.LevelListener;
@@ -25,7 +26,7 @@ public class LevelGraphics implements LevelListener {
     private float treeRotation;
     private TileMovement tileMovement;
     private TiledMapTileLayer groundLayer;
-    private HealthBarsToggle healthBarsToggle;
+    private HealthBarsVisibility healthBarsVisibility;
     private Map<LevelEntity, Drawable> drawables = new LinkedHashMap<LevelEntity, Drawable>();
 
     public LevelGraphics(
@@ -35,7 +36,7 @@ public class LevelGraphics implements LevelListener {
             float treeRotation,
             TileMovement tileMovement,
             TiledMapTileLayer groundLayer,
-            HealthBarsToggle healthBarsToggle
+            HealthBarsVisibility healthBarsVisibility
     ) {
         this.tankTexturePath = tankTexturePath;
         this.treeTexturePath = treeTexturePath;
@@ -43,7 +44,7 @@ public class LevelGraphics implements LevelListener {
         this.treeRotation = treeRotation;
         this.tileMovement = tileMovement;
         this.groundLayer = groundLayer;
-        this.healthBarsToggle = healthBarsToggle;
+        this.healthBarsVisibility = healthBarsVisibility;
     }
 
     @Override
@@ -80,7 +81,7 @@ public class LevelGraphics implements LevelListener {
         if (entity instanceof Tank) {
             Tank tank = (Tank) entity;
             TankGraphics tankGraphics = new TankGraphics(tankTexturePath, tank, tileMovement);
-            return new HealthBarDecorator(tankGraphics, tankGraphics, tank, healthBarsToggle);
+            return new HealthBarDecorator(tankGraphics, tankGraphics, tank, healthBarsVisibility);
         }
         if (entity instanceof Tree) {
             return new TreeGraphics(treeTexturePath, (Tree) entity, groundLayer, treeRotation);
